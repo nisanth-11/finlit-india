@@ -135,6 +135,20 @@ def register(u: User):
         "user": new_user
     }
 
+@app.post("/auth/login")
+def login(u: User):
+    users_ref = db.collection("users")
+    existing = users_ref.where("phone", "==", u.phone).get()
+
+    if not existing:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    doc = existing[0]
+    return {
+        "user_id": doc.id,
+        "user": doc.to_dict()
+    }
+
 @app.post("/auth/profile")
 def update_profile(p: Profile):
     user_ref = db.collection("users").document(p.user_id)
